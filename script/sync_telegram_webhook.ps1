@@ -37,7 +37,7 @@ if (Test-Path $envPath) {
 }
 
 # 2. Sync Telegram Webhook in Chatwoot container via stdin
-Write-Host "[INFO] Syncing Telegram webhook in chatwoot-rails-1..." -ForegroundColor Cyan
+Write-Host "[INFO] Syncing Telegram webhook in chatwoot-ai-rails-1..." -ForegroundColor Cyan
 $rubyCode = @"
 telegram = Channel::Telegram.first
 if telegram
@@ -50,7 +50,7 @@ else
 end
 "@
 
-$output = $rubyCode | docker exec -i chatwoot-rails-1 bundle exec rails runner -
+$output = $rubyCode | docker exec -i chatwoot-ai-rails-1 bundle exec rails runner -
 Write-Host $output -ForegroundColor Yellow
 
 Write-Host "[SUCCESS] Telegram webhook synced successfully to $publicUrl" -ForegroundColor Green

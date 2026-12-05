@@ -1,12 +1,12 @@
-version: '3'
+name: chatwoot-ai
+
+x-base: &base
+  image: chatwoot/chatwoot:latest
+  env_file: .env ## Change this file for customized env variables
+  volumes:
+    - storage_data:/app/storage
 
 services:
-  base: &base
-    image: chatwoot/chatwoot:latest
-    env_file: .env ## Change this file for customized env variables
-    volumes:
-      - storage_data:/app/storage
-
   rails:
     <<: *base
     depends_on:
@@ -58,7 +58,7 @@ services:
 
   evolution-api:
     image: evoapicloud/evolution-api:v2.3.7
-    container_name: chatwoot-evolution-1
+    container_name: chatwoot-ai-evolution-1
     restart: always
     depends_on:
       - postgres

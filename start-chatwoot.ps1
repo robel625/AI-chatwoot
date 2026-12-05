@@ -85,7 +85,10 @@ if ($publicUrl -and $publicUrl -ne $currentEnvUrl) {
 
 # 4. Start the stack and wait for Rails ---------------------------------------
 Step 'Starting Chatwoot stack (docker compose up -d)...'
-docker compose -p chatwoot --project-directory $Root -f $ComposeFile up -d
+$LocalOverride = Join-Path $Root '.worktrees\eeu-ai-gateway\services\eeu-ai\chatwoot.local-override.yaml'
+$ComposeArgs = @('-p', 'chatwoot-ai', '--project-directory', $Root, '-f', $ComposeFile)
+if (Test-Path $LocalOverride) { $ComposeArgs += @('-f', $LocalOverride) }
+docker compose @ComposeArgs up -d
 if ($LASTEXITCODE -ne 0) { Fail 'docker compose up failed.' }
 
 Step "Waiting for Rails at http://localhost:3000 (up to $RailsTimeoutSec s)..."
@@ -98,7 +101,7 @@ while (-not $version -and (Get-Date) -lt $deadline) {
         if ($api.version) { $version = $api.version }
     } catch { }
 }
-if (-not $version) { Fail "Rails did not become healthy in time. Check: docker logs chatwoot-rails-1" }
+if (-not $version) { Fail "Rails did not become healthy in time. Check: docker logs chatwoot-ai-rails-1" }
 Step "Chatwoot is up (version $version, queues: $($api.queue_services), data: $($api.data_services))"
 
 # 5. Verify / repair Telegram webhook -----------------------------------------
@@ -122,7 +125,7 @@ Channel::Telegram.find_each do |ch|
   end
 end
 '@
-$ruby | docker exec -i chatwoot-rails-1 bundle exec rails runner -
+$ruby | docker exec -i chatwoot-ai-rails-1 bundle exec rails runner -
 if ($LASTEXITCODE -ne 0) { Write-Host 'WARNING: webhook verification step failed - run it manually later.' -ForegroundColor Yellow }
 
 Write-Host ''
